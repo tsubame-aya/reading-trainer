@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英語リーディング トレーナー</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>英語リーディング トレーナー</h1>
+    <nav>
+      <button class="tab-btn" data-tab="guided">① 音読リーディング</button>
+      <button class="tab-btn" data-tab="chunking">② チャンクリーディング</button>
+      <button class="tab-btn" data-tab="sprint">③ 3分スプリント</button>
+      <button class="tab-btn" data-tab="listenread">④ リスニング連動</button>
+      <button class="tab-btn" data-tab="vocab">⑤ 単語スピード</button>
+      <button class="tab-btn" data-tab="log">📈 ログ</button>
+      <button class="tab-btn" data-tab="settings">⚙️ 設定</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Guided Read Aloud -->
+    <section id="guided" class="tab active">
+      <h2>① 音読リーディング（意味をイメージしながら）</h2>
+      <div class="controls">
+        <label>教材を選ぶ:
+          <select id="guided-select"></select>
+        </label>
+        <label>音声(TTS)の速度:
+          <input type="range" id="ttsRate" min="0.6" max="1.6" value="1" step="0.1">
+          <span id="ttsRateVal">1.0</span>
+        </label>
+      </div>
+      <div id="guided-text" class="article"></div>
+      <div class="buttons">
+        <button id="guided-start">▶ 音声で読み上げ</button>
+        <button id="guided-stop">⏹ 停止</button>
+        <button id="guided-mark-complete">✅ 完了記録</button>
+      </div>
+      <div class="prompt">
+        <label>要約（英/日 どちらでもOK）</label>
+        <textarea id="guided-summary" placeholder="3〜5行で要約してみよう"></textarea>
+      </div>
+    </section>
+
+    <!-- Chunking -->
+    <section id="chunking" class="tab">
+      <h2>② チャンクリーディング（意味のかたまりで）</h2>
+      <div class="controls">
+        <label>教材を選ぶ:
+          <select id="chunk-select"></select>
+        </label>
+        <label>ヒント（スラッシュ表示）:
+          <input type="checkbox" id="show-slashes" checked>
+        </label>
+      </div>
+      <div id="chunk-text" class="article"></div>
+      <div class="hint">※ 慣れてきたらスラッシュを非表示にしてスムーズに読めるか試しましょう。</div>
+      <div class="buttons">
+        <button id="chunk-mark-complete">✅ 完了記録</button>
+      </div>
+    </section>
+
+    <!-- Sprint -->
+    <section id="sprint" class="tab">
+      <h2>③ 3分スプリント（速く・大意を掴む）</h2>
+      <div class="controls">
+        <label>教材を選ぶ:
+          <select id="sprint-select"></select>
+        </label>
+        <label>制限時間（分）:
+          <input type="number" id="sprint-minutes" value="3" min="1" max="20">
+        </label>
+      </div>
+      <div id="sprint-text" class="article"></div>
+      <div class="timer">
+        <button id="sprint-start">⏱ 開始</button>
+        <span id="sprint-countdown">--:--</span>
+        <span> | 読了語数: <span id="sprint-words">0</span> 語</span>
+        <span> | 推定WPM: <span id="sprint-wpm">0</span></span>
+      </div>
+      <div class="prompt">
+        <label>要点（終わったらすぐに3〜5行で要約）</label>
+        <textarea id="sprint-summary" placeholder="タイマー終了後すぐに要約を書いてね"></textarea>
+      </div>
+      <div class="buttons">
+        <button id="sprint-save">✅ 記録する</button>
+      </div>
+    </section>
+
+    <!-- Listen + Read -->
+    <section id="listenread" class="tab">
+      <h2>④ リスニング連動（聞く→読む→聞く）</h2>
+      <div class="controls">
+        <label>教材を選ぶ:
+          <select id="lr-select"></select>
+        </label>
+      </div>
+      <div id="lr-text" class="article"></div>
+      <div class="buttons">
+        <button id="lr-play1">▶ 1回目：音声で聞く（TTS）</button>
+        <button id="lr-play2">▶ 2回目：音声なしで読む</button>
+        <button id="lr-play3">▶ 3回目：もう一度音声</button>
+        <button id="lr-mark-complete">✅ 完了記録</button>
+      </div>
+    </section>
+
+    <!-- Vocabulary -->
+    <section id="vocab" class="tab">
+      <h2>⑤ 単語スピード（即答トレーニング）</h2>
+      <div class="controls">
+        <label>デッキを選ぶ:
+          <select id="vocab-deck-select"></select>
+        </label>
+        <button id="vocab-start">▶ 開始</button>
+        <span id="vocab-status"></span>
+      </div>
+      <div id="vocab-card" class="card hidden">
+        <div id="vocab-question" class="q"></div>
+        <div class="buttons">
+          <button data-grade="again">Again</button>
+          <button data-grade="good">Good</button>
+          <button data-grade="easy">Easy</button>
+        </div>
+        <div id="vocab-answer" class="a hidden"></div>
+        <button id="vocab-show">答えを見る</button>
+      </div>
+      <p class="hint">※ 瞬時に意味が出てくるスピードを目指そう（答えに迷ったら「Again」）。</p>
+    </section>
+
+    <!-- Log -->
+    <section id="log" class="tab">
+      <h2>📈 トレーニングログ</h2>
+      <div id="log-table"></div>
+      <button id="export-log">CSVでエクスポート</button>
+      <button id="clear-log">ログを消去</button>
+    </section>
+
+    <!-- Settings -->
+    <section id="settings" class="tab">
+      <h2>⚙️ 設定 & カスタマイズ</h2>
+      <p>自分の教材を追加できます（タイトルと本文）。</p>
+      <div class="controls">
+        <input id="custom-title" placeholder="タイトル（例：News about ...）" />
+        <textarea id="custom-text" placeholder="本文（英語）"></textarea>
+        <button id="add-custom">教材を追加</button>
+      </div>
+      <p>音声合成（TTS）はブラウザの <code>SpeechSynthesis</code> を利用します。Chrome推奨。</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Reading Trainer — オフラインで動作します（ブラウザのみでOK）</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
